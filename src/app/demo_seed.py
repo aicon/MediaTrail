@@ -2,9 +2,11 @@
 
 Run at startup when ``DEMO_MODE`` or ``DEMO_SEED_DATA`` is true. A second
 run does not duplicate the user or the library rows. It does set the demo
-user's password to ``DEMO_PASSWORD``, keeps the interface in English, moves
-existing watch dates into the last 60 days, and keeps one playback session
-alive so the Now Watching strip stays on screen.
+user's password to ``DEMO_PASSWORD``, keeps the interface in English, and
+keeps one playback session alive so the Now Watching strip stays on screen.
+Most series are left in progress on season 1, with episodes already watched,
+so the home page is not empty. One series and one movie stay in Planning.
+Completed watches keep their dates inside the last 60 days.
 
 Titles come from TMDB's weekly trending lists in English. If that request
 fails, a small built-in English catalog is used instead. Later starts do
@@ -20,11 +22,13 @@ from django.db import models, transaction
 from django.utils import timezone
 
 from app.models import (
+    Episode,
     Item,
     LivePlayback,
     LivePlaybackStatus,
     MediaTypes,
     Movie,
+    Season,
     Sources,
     Status,
     TV,
@@ -39,6 +43,13 @@ _WINDOW_DAYS = 60
 _CATALOG_SIZE = 4
 _PLAYBACK_DURATION_MS = 7_200_000
 _PLAYBACK_START_MS = 2_400_000
+# Home only lists In Progress and Planning. Completed titles stay in the library.
+_MOVIE_ROLES = ("in_progress", "in_progress", "completed", "planning")
+_SERIES_ROLES = ("in_progress", "in_progress", "in_progress", "planning")
+# Watched episodes on season 1, then a mid-episode resume for the home bar.
+_SERIES_WATCHED = (6, 3, 8, 0)
+_EPISODE_MS = 3_600_000
+_RESUME_RATIO = (0.45, 0.2, 0.7, 0.35)
 
 # Stable English titles used when trending cannot be loaded.
 _FALLBACK_MOVIES = (
@@ -110,7 +121,7 @@ def seed_demo_data():
                 len(movies),
                 len(series),
             )
-        _refresh_dates(user)
+        _shape_library(user)
         _ensure_playback(user)
     logger.info("Demo account %s is ready", settings.DEMO_USERNAME)
 
@@ -154,8 +165,9 @@ def _ensure_user():
         )
         logger.info("Created demo user %s", username)
     user.language = "en"
+    user.is_demo = True
     user.set_password(settings.DEMO_PASSWORD)
-    user.save(update_fields=["language", "password"])
+    user.save(update_fields=["language", "password", "is_demo"])
     return user
 
 
@@ -171,7 +183,7 @@ def _demo_rows(user):
 
 def _catalog(kind, fallback):
     """English trending titles, or the built-in list when TMDB is unreachable."""
-    live = _trending(kind)
+    live = list(_trending(kind))
     if len(live) >= _CATALOG_SIZE:
         return live[:_CATALOG_SIZE]
     seen = {row["media_id"] for row in live}
@@ -270,17 +282,140 @@ def _create_series(user, rows):
         models.Model.save(show)
 
 
-def _refresh_dates(user):
-    """Slide existing demo watches into the last 60 days without adding rows."""
+def _shape_library(user):
+    """Put series and movies on the home page, and keep completed watches recent."""
     now = timezone.now().replace(second=0, microsecond=0)
     movies = list(_demo_rows(user).order_by("id"))
     for index, movie in enumerate(movies):
-        end = now - timedelta(days=min(_WINDOW_DAYS - 1, 2 + index * 6))
+        role = _MOVIE_ROLES[index] if index < len(_MOVIE_ROLES) else "completed"
+        _apply_movie_role(movie, role, index, now)
+    shows = list(
+        TV.objects.filter(user=user, notes=DEMO_NOTE).select_related("item").order_by("id"),
+    )
+    for index, show in enumerate(shows):
+        role = _SERIES_ROLES[index] if index < len(_SERIES_ROLES) else "in_progress"
+        watched = _SERIES_WATCHED[index] if index < len(_SERIES_WATCHED) else 4
+        _apply_show_role(user, show, role, watched, index, now)
+
+
+def _apply_movie_role(movie, role, index, now):
+    if role == "planning":
         Movie.objects.filter(pk=movie.pk).update(
-            start_date=end - timedelta(days=1),
-            end_date=end,
-            status=Status.COMPLETED.value,
+            status=Status.PLANNING.value,
+            progress=0,
+            start_date=None,
+            end_date=None,
+            resume_position_ms=None,
+            resume_duration_ms=None,
+            resume_updated_at=None,
         )
+        return
+    if role == "in_progress":
+        ratio = _RESUME_RATIO[index % len(_RESUME_RATIO)]
+        Movie.objects.filter(pk=movie.pk).update(
+            status=Status.IN_PROGRESS.value,
+            progress=0,
+            start_date=now - timedelta(days=min(_WINDOW_DAYS - 1, 1 + index)),
+            end_date=None,
+            resume_position_ms=int(_EPISODE_MS * ratio),
+            resume_duration_ms=_EPISODE_MS,
+            resume_updated_at=now,
+        )
+        return
+    end = now - timedelta(days=min(_WINDOW_DAYS - 1, 2 + index * 6))
+    Movie.objects.filter(pk=movie.pk).update(
+        status=Status.COMPLETED.value,
+        progress=1,
+        start_date=end - timedelta(days=1),
+        end_date=end,
+        resume_position_ms=None,
+        resume_duration_ms=None,
+        resume_updated_at=None,
+    )
+
+
+def _apply_show_role(user, show, role, watched, index, now):
+    season = _ensure_season(user, show)
+    if role == "planning":
+        Season.objects.filter(pk=season.pk).update(
+            status=Status.PLANNING.value,
+            resume_episode_number=None,
+            resume_position_ms=None,
+            resume_duration_ms=None,
+            resume_updated_at=None,
+        )
+        TV.objects.filter(pk=show.pk).update(status=Status.PLANNING.value)
+        return
+    _ensure_watched_episodes(season, show.item, watched, index, now)
+    ratio = _RESUME_RATIO[index % len(_RESUME_RATIO)]
+    Season.objects.filter(pk=season.pk).update(
+        status=Status.IN_PROGRESS.value,
+        resume_episode_number=watched + 1,
+        resume_position_ms=int(_EPISODE_MS * ratio),
+        resume_duration_ms=_EPISODE_MS,
+        resume_updated_at=now,
+    )
+    TV.objects.filter(pk=show.pk).update(status=Status.IN_PROGRESS.value)
+
+
+def _ensure_season(user, show):
+    item = _child_item(show.item, MediaTypes.SEASON.value, 1, None)
+    season = Season.objects.filter(user=user, item=item).first()
+    if season is not None:
+        return season
+    season = Season(
+        item=item,
+        user=user,
+        related_tv=show,
+        status=Status.IN_PROGRESS.value,
+        notes=DEMO_NOTE,
+    )
+    models.Model.save(season)
+    return season
+
+
+def _ensure_watched_episodes(season, tv_item, watched, index, now):
+    for number in range(1, watched + 1):
+        item = _child_item(tv_item, MediaTypes.EPISODE.value, 1, number)
+        episode = Episode.objects.filter(related_season=season, item=item).first()
+        end = now - timedelta(days=min(_WINDOW_DAYS - 1, max(watched - number, 0)))
+        if episode is None:
+            episode = Episode(
+                item=item,
+                related_season=season,
+                end_date=end,
+                notes=DEMO_NOTE,
+            )
+            models.Model.save(episode)
+            continue
+        Episode.objects.filter(pk=episode.pk).update(end_date=end)
+
+
+def _child_item(tv_item, media_type, season_number, episode_number):
+    lookup = {
+        "media_id": tv_item.media_id,
+        "source": tv_item.source,
+        "media_type": media_type,
+        "season_number": season_number,
+    }
+    if episode_number is None:
+        lookup["episode_number__isnull"] = True
+        title = tv_item.title
+    else:
+        lookup["episode_number"] = episode_number
+        title = f"{tv_item.title} E{episode_number}"
+    item = Item.objects.filter(**lookup).first()
+    if item is not None:
+        return item
+    return Item.objects.create(
+        media_id=tv_item.media_id,
+        source=tv_item.source,
+        media_type=media_type,
+        title=title,
+        image=tv_item.image,
+        season_number=season_number,
+        episode_number=episode_number,
+    )
 
 
 def _ensure_playback(user):

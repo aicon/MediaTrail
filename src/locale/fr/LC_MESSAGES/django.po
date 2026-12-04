@@ -2420,3 +2420,7 @@ msgstr "Les titres déjà terminés ou marqués En cours n’apparaissent jamais
 
 msgid "On a custom list"
 msgstr "Sur une liste personnalisée"
+
+msgid "Demo account: %(username)s / %(password)s"
+msgstr "Compte de démonstration : %(username)s / %(password)s"
+

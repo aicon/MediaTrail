@@ -2420,3 +2420,7 @@ msgstr "I titoli già completati o segnati In corso non compaiono mai nella sche
 
 msgid "On a custom list"
 msgstr "In una lista personalizzata"
+
+msgid "Demo account: %(username)s / %(password)s"
+msgstr "Account demo: %(username)s / %(password)s"
+

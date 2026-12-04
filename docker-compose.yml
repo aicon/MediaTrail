@@ -15,7 +15,9 @@ services:
       # and companion sync do not start. Startup still imports the demo catalog and
       # moves those watch dates into the last 60 days, and the worker can finish
       # that import. DEMO_SEED_DATA runs the same seed without turning writes off.
-      # Later starts do not duplicate rows; they only refresh the dates.
+      # Later starts do not duplicate rows; they refresh the dates.
+      # Home is filled with in-progress seasons (episodes already watched)
+      # and one planning title. DEMO_MODE prefills the sign-in form.
       # One seeded movie stays on the Now Watching strip.
       # DEMO_MODE: "false"
       # DEMO_SEED_DATA: "false"

@@ -2664,3 +2664,7 @@ msgstr "A már befejezett vagy Folyamatban lévő címek soha nem jelennek meg a
 
 msgid "On a custom list"
 msgstr "Egyéni listán szerepel"
+
+msgid "Demo account: %(username)s / %(password)s"
+msgstr "Demó fiók: %(username)s / %(password)s"
+

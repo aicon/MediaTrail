@@ -1,6 +1,7 @@
 import apprise
 from allauth.account.forms import LoginForm, SignupForm
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import (
     PasswordChangeForm,
 )
@@ -20,6 +21,10 @@ class CustomLoginForm(LoginForm):
         self.fields["login"].widget.attrs["placeholder"] = "Enter your username"
 
         self.fields["password"].widget.attrs["placeholder"] = "Enter your password"
+        if settings.DEMO_MODE and not self.is_bound:
+            self.fields["login"].initial = settings.DEMO_USERNAME
+            self.fields["password"].initial = settings.DEMO_PASSWORD
+            self.fields["password"].widget.render_value = True
 
 
 class CustomSignupForm(SignupForm):

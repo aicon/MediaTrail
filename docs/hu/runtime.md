@@ -98,7 +98,7 @@ A külső szolgáltatónál rögzített visszairányítási címnek a MediaTrail
 | `DEMO_USERNAME` | `demo` | Ehhez a gyűjteményhez létrehozott fiók. |
 | `DEMO_PASSWORD` | `Demo-user-1!` | Induláskor a jelszó erre az értékre áll vissza. |
 
-Ha a `DEMO_MODE` vagy a `DEMO_SEED_DATA` igaz, az indulás létrehozza a fiókot angol felülettel, feltölti néhány aktuálisan népszerű filmmel és sorozattal (angol TMDB heti trending, vagy ha a TMDB nem elérhető, egy beépített angol lista), és megnézettnek jelöli őket. Az egyik film szimulált nappali lejátszás, hogy a Most nézem sáv látszódjon. A későbbi indulás nem hoz létre dupla sorokat, csak az elmúlt 60 napba tolja a dátumokat, és fenntartja a lejátszást.
+Ha a `DEMO_MODE` vagy a `DEMO_SEED_DATA` igaz, az indulás létrehozza a fiókot angol felülettel, és feltölti néhány aktuálisan népszerű filmmel és sorozattal (angol TMDB heti trending, vagy ha a TMDB nem elérhető, egy beépített angol lista). A sorozatok többsége az 1. évadon folyamatban van, már megnézett epizódokkal, egy sorozat és egy film pedig a Tervezett szakaszba kerül, így a kezdőlap nem üres. Egy film megnézett marad. Az egyik film szimulált nappali lejátszás, hogy a Most nézem sáv látszódjon. `DEMO_MODE` esetén a bejelentkező űrlap ki van töltve a demó felhasználónévvel és jelszóval. A későbbi indulás nem hoz létre dupla sorokat, a dátumokat az elmúlt 60 napba frissíti, és fenntartja a lejátszást.
 
 ## A „Most nézem” sáv inaktivitási időkorlátjai
 

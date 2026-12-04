@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from app.demo_mode import READ_ONLY_CODE, DemoReadOnlyMiddleware
 from app.demo_seed import DEMO_DEVICE_ID, DEMO_NOTE, seed_demo_data, tick_demo_playback
-from app.models import LivePlayback, MediaTypes, Movie, TV
+from app.models import Episode, LivePlayback, MediaTypes, Movie, Season, Status, TV
 from app.playback_operations import purge_stale_live_playbacks
 
 
@@ -39,6 +39,12 @@ class DemoReadOnlyTests(TestCase):
         self.assertEqual(blocked.status_code, 403)
         self.assertEqual(json.loads(blocked.content)["code"], READ_ONLY_CODE)
 
+    def test_login_form_is_prefilled(self):
+        response = self.client.get(reverse("account_login"))
+        self.assertContains(response, 'value="demo"')
+        self.assertContains(response, 'value="Demo-user-1!"')
+        self.assertContains(response, "Demo account:")
+
 @override_settings(DEMO_MODE=True)
 class DemoSyncSkipTests(TestCase):
     """Provider import does not start while the instance is a read-only demo."""
@@ -63,6 +69,11 @@ class DemoSponsorTests(TestCase):
         self.assertNotContains(response, "ko-fi.com")
         self.assertNotContains(response, "Supports the MediaTrail maintainer.")
 
+    def test_login_form_stays_empty_when_demo_mode_is_off(self):
+        response = self.client.get(reverse("account_login"))
+        self.assertNotContains(response, "Demo-user-1!")
+        self.assertNotContains(response, "Demo account:")
+
 
 @override_settings(DEMO_SEED_DATA=True, DEMO_MODE=False, TMDB_API="")
 class DemoSeedTests(TestCase):
@@ -75,26 +86,59 @@ class DemoSeedTests(TestCase):
 
         user = get_user_model().objects.get(username="demo")
         self.assertEqual(user.language, "en")
+        self.assertTrue(user.is_demo)
         self.assertTrue(self.client.login(username="demo", password="Demo-user-1!"))
         self.assertEqual(Movie.objects.filter(user=user, notes=DEMO_NOTE).count(), 4)
         self.assertEqual(TV.objects.filter(user=user, notes=DEMO_NOTE).count(), 4)
         self.assertEqual(
-            Movie.objects.filter(user=user, notes=DEMO_NOTE).values("item").distinct().count(),
-            4,
+            Season.objects.filter(user=user, status=Status.IN_PROGRESS.value).count(),
+            3,
         )
+        self.assertEqual(
+            Season.objects.filter(user=user, status=Status.PLANNING.value).count(),
+            1,
+        )
+        self.assertEqual(
+            list(
+                Season.objects.filter(user=user)
+                .order_by("id")
+                .values_list("item__title", "status"),
+            ),
+            [
+                ("Breaking Bad", Status.IN_PROGRESS.value),
+                ("Game of Thrones", Status.IN_PROGRESS.value),
+                ("Stranger Things", Status.IN_PROGRESS.value),
+                ("Arcane", Status.PLANNING.value),
+            ],
+        )
+        breaking = Season.objects.get(user=user, item__title="Breaking Bad")
+        self.assertEqual(breaking.progress, 6)
+        self.assertEqual(Episode.objects.filter(related_season=breaking).count(), 6)
 
-        movie = Movie.objects.filter(user=user, notes=DEMO_NOTE).order_by("id").first()
-        self.assertEqual(movie.item.title, "Fight Club")
-        Movie.objects.filter(pk=movie.pk).update(
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, "Breaking Bad")
+        self.assertContains(home, "Arcane")
+        self.assertNotContains(home, "Nothing is actively moving right now")
+
+        completed = Movie.objects.get(
+            user=user,
+            notes=DEMO_NOTE,
+            status=Status.COMPLETED.value,
+        )
+        self.assertEqual(completed.item.title, "Interstellar")
+        Movie.objects.filter(pk=completed.pk).update(
             end_date=timezone.now() - timedelta(days=200),
         )
         with patch("app.demo_seed._trending", return_value=[]):
             seed_demo_data()
-        movie.refresh_from_db()
-        self.assertGreater(movie.end_date, timezone.now() - timedelta(days=60))
+        completed.refresh_from_db()
+        self.assertGreater(completed.end_date, timezone.now() - timedelta(days=60))
         self.assertEqual(Movie.objects.filter(user=user, notes=DEMO_NOTE).count(), 4)
+        self.assertEqual(Episode.objects.filter(related_season=breaking).count(), 6)
 
+        movie = Movie.objects.filter(user=user, notes=DEMO_NOTE).order_by("id").first()
         playback = LivePlayback.objects.get(user=user, device_id=DEMO_DEVICE_ID)
+        self.assertEqual(movie.item.title, "Fight Club")
         self.assertEqual(playback.item_id, movie.item_id)
         self.assertEqual(playback.device_label, "Living room")
         self.assertEqual(playback.item.media_type, MediaTypes.MOVIE.value)

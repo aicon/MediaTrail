@@ -2420,3 +2420,7 @@ msgstr "Los títulos que ya completaste o marcaste En progreso nunca aparecen en
 
 msgid "On a custom list"
 msgstr "En una lista personalizada"
+
+msgid "Demo account: %(username)s / %(password)s"
+msgstr "Cuenta de demostración: %(username)s / %(password)s"
+

@@ -2420,3 +2420,7 @@ msgstr "Titel, die du bereits abgeschlossen oder als In Bearbeitung markiert has
 
 msgid "On a custom list"
 msgstr "Auf einer eigenen Liste"
+
+msgid "Demo account: %(username)s / %(password)s"
+msgstr "Demokonto: %(username)s / %(password)s"
+

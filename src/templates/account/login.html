@@ -1,5 +1,6 @@
 {% extends "account/base_entrance.html" %}
 {% load allauth account %}
+{% load i18n %}
 {% load socialaccount %}
 
 {% block head_title %}
@@ -28,6 +29,11 @@
         {% endelement %}
       {% endslot %}
     {% endelement %}
+    {% if DEMO_MODE %}
+      <p class="mt-4 text-center text-sm text-gray-400">
+        {% blocktranslate with username=DEMO_USERNAME password=DEMO_PASSWORD %}Demo account: {{ username }} / {{ password }}{% endblocktranslate %}
+      </p>
+    {% endif %}
   {% endif %}
 
   {% if SOCIALACCOUNT_ENABLED %}

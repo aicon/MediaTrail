@@ -16,6 +16,9 @@ def export_vars(request):  # noqa: ARG001
         "MEDIATRAIL_SUPPORT_URL": settings.MEDIATRAIL_SUPPORT_URL,
         "ADMIN_ENABLED": settings.ADMIN_ENABLED,
         "DISABLE_SPONZOR_URL": settings.DISABLE_SPONZOR_URL,
+        "DEMO_MODE": settings.DEMO_MODE,
+        "DEMO_USERNAME": settings.DEMO_USERNAME if settings.DEMO_MODE else "",
+        "DEMO_PASSWORD": settings.DEMO_PASSWORD if settings.DEMO_MODE else "",
     }
 
 
