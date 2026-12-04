@@ -4,9 +4,9 @@ Run at startup when ``DEMO_MODE`` or ``DEMO_SEED_DATA`` is true. A second
 run does not duplicate the user or the library rows. It does set the demo
 user's password to ``DEMO_PASSWORD``, keeps the interface in English, and
 keeps one playback session alive so the Now Watching strip stays on screen.
-Most series are left in progress on season 1, with episodes already watched,
-so the home page is not empty. One series and one movie stay in Planning.
-Completed watches keep their dates inside the last 60 days.
+The home page lists 9 in-progress TV seasons and 6 in-progress movies, plus
+6 series and 5 movies in Planning. In-progress seasons already have watched
+episodes. A later start adds any missing titles and refreshes the dates.
 
 Titles come from TMDB's weekly trending lists in English. If that request
 fails, a small built-in English catalog is used instead. Later starts do
@@ -40,16 +40,15 @@ DEMO_NOTE = "mediatrail-demo"
 DEMO_DEVICE_ID = "demo-tv"
 DEMO_DEVICE_LABEL = "Living room"
 _WINDOW_DAYS = 60
-_CATALOG_SIZE = 4
 _PLAYBACK_DURATION_MS = 7_200_000
 _PLAYBACK_START_MS = 2_400_000
-# Home only lists In Progress and Planning. Completed titles stay in the library.
-_MOVIE_ROLES = ("in_progress", "in_progress", "completed", "planning")
-_SERIES_ROLES = ("in_progress", "in_progress", "in_progress", "planning")
+# Home only lists In Progress and Planning. Extra rows stay completed.
+_MOVIE_ROLES = ("in_progress",) * 6 + ("planning",) * 5
+_SERIES_ROLES = ("in_progress",) * 9 + ("planning",) * 6
 # Watched episodes on season 1, then a mid-episode resume for the home bar.
-_SERIES_WATCHED = (6, 3, 8, 0)
+_SERIES_WATCHED = (6, 3, 8, 4, 2, 10, 5, 7, 1) + (0,) * 6
 _EPISODE_MS = 3_600_000
-_RESUME_RATIO = (0.45, 0.2, 0.7, 0.35)
+_RESUME_RATIO = (0.45, 0.2, 0.7, 0.35, 0.55, 0.15, 0.8, 0.3, 0.6)
 
 # Stable English titles used when trending cannot be loaded.
 _FALLBACK_MOVIES = (
@@ -77,6 +76,48 @@ _FALLBACK_MOVIES = (
         "image": "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
         "year": "1999",
     },
+    {
+        "media_id": "155",
+        "title": "The Dark Knight",
+        "image": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+        "year": "2008",
+    },
+    {
+        "media_id": "680",
+        "title": "Pulp Fiction",
+        "image": "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
+        "year": "1994",
+    },
+    {
+        "media_id": "13",
+        "title": "Forrest Gump",
+        "image": "https://image.tmdb.org/t/p/w500/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg",
+        "year": "1994",
+    },
+    {
+        "media_id": "278",
+        "title": "The Shawshank Redemption",
+        "image": "https://image.tmdb.org/t/p/w500/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+        "year": "1994",
+    },
+    {
+        "media_id": "238",
+        "title": "The Godfather",
+        "image": "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+        "year": "1972",
+    },
+    {
+        "media_id": "424",
+        "title": "Schindler's List",
+        "image": "https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
+        "year": "1993",
+    },
+    {
+        "media_id": "496243",
+        "title": "Parasite",
+        "image": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+        "year": "2019",
+    },
 )
 _FALLBACK_SERIES = (
     {
@@ -103,6 +144,72 @@ _FALLBACK_SERIES = (
         "image": "https://image.tmdb.org/t/p/w500/fqldf2t8ztc9aiwn3k6mlX3UVeZ.jpg",
         "year": "2021",
     },
+    {
+        "media_id": "1398",
+        "title": "The Sopranos",
+        "image": "https://image.tmdb.org/t/p/w500/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg",
+        "year": "1999",
+    },
+    {
+        "media_id": "1438",
+        "title": "The Wire",
+        "image": "https://image.tmdb.org/t/p/w500/4lbclFySvugI51fwsyxBTOm4DqK.jpg",
+        "year": "2002",
+    },
+    {
+        "media_id": "19885",
+        "title": "Sherlock",
+        "image": "https://image.tmdb.org/t/p/w500/7WTsnHkbA0FaG6R9twfFde0I9hl.jpg",
+        "year": "2010",
+    },
+    {
+        "media_id": "87108",
+        "title": "Chernobyl",
+        "image": "https://image.tmdb.org/t/p/w500/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg",
+        "year": "2019",
+    },
+    {
+        "media_id": "76479",
+        "title": "The Boys",
+        "image": "https://image.tmdb.org/t/p/w500/2zmTngn1tYC1AvfnrFLhxe1YwNh.jpg",
+        "year": "2019",
+    },
+    {
+        "media_id": "2316",
+        "title": "The Office",
+        "image": "https://image.tmdb.org/t/p/w500/7DJKHzAi83BmQrWLrYYOqcoKfhR.jpg",
+        "year": "2005",
+    },
+    {
+        "media_id": "70523",
+        "title": "Dark",
+        "image": "https://image.tmdb.org/t/p/w500/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg",
+        "year": "2017",
+    },
+    {
+        "media_id": "94997",
+        "title": "House of the Dragon",
+        "image": "https://image.tmdb.org/t/p/w500/1X4h40fcB4WWUmIBK0auT4zRBAV.jpg",
+        "year": "2022",
+    },
+    {
+        "media_id": "100088",
+        "title": "The Last of Us",
+        "image": "https://image.tmdb.org/t/p/w500/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg",
+        "year": "2023",
+    },
+    {
+        "media_id": "119051",
+        "title": "Wednesday",
+        "image": "https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+        "year": "2022",
+    },
+    {
+        "media_id": "82856",
+        "title": "The Mandalorian",
+        "image": "https://image.tmdb.org/t/p/w500/sWgBv7LV2PRoQgkxwlibdGXKz1S.jpg",
+        "year": "2019",
+    },
 )
 
 
@@ -110,7 +217,9 @@ def seed_demo_data():
     """Create the demo account and sample library, then refresh watch dates."""
     with transaction.atomic():
         user = _ensure_user()
-        if not _demo_rows(user).exists():
+        movie_count = _demo_rows(user).count()
+        series_count = TV.objects.filter(user=user, notes=DEMO_NOTE).count()
+        if movie_count < len(_FALLBACK_MOVIES) or series_count < len(_FALLBACK_SERIES):
             movies = _catalog("movie", _FALLBACK_MOVIES)
             series = _catalog("tv", _FALLBACK_SERIES)
             _create_movies(user, movies)
@@ -183,20 +292,21 @@ def _demo_rows(user):
 
 def _catalog(kind, fallback):
     """English trending titles, or the built-in list when TMDB is unreachable."""
-    live = list(_trending(kind))
-    if len(live) >= _CATALOG_SIZE:
-        return live[:_CATALOG_SIZE]
+    target = len(fallback)
+    live = list(_trending(kind, target))
+    if len(live) >= target:
+        return live[:target]
     seen = {row["media_id"] for row in live}
     for row in fallback:
         if row["media_id"] not in seen:
             live.append(row)
             seen.add(row["media_id"])
-        if len(live) >= _CATALOG_SIZE:
+        if len(live) >= target:
             break
     return live
 
 
-def _trending(kind):
+def _trending(kind, limit):
     if not settings.TMDB_API:
         return []
     try:
@@ -224,7 +334,7 @@ def _trending(kind):
                 "year": aired[:4],
             },
         )
-        if len(rows) >= _CATALOG_SIZE:
+        if len(rows) >= limit:
             break
     return rows
 

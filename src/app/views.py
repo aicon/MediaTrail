@@ -64,7 +64,8 @@ def home(request):
         None if hide_unreleased_param is None else hide_unreleased_param == "true",
     )
     # One media-grid row on typical desktop widths; "Load all" reveals the rest.
-    items_limit = 6
+    # The public demo home is meant to show its full in-progress and planning rows.
+    items_limit = 12 if settings.DEMO_MODE or settings.DEMO_SEED_DATA else 6
 
     # If this is an HTMX request to load more items for a specific media type
     if request.headers.get("HX-Request") and media_type_to_load:

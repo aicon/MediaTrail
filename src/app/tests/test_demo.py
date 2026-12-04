@@ -133,52 +133,51 @@ class DemoSeedTests(TestCase):
         self.assertEqual(user.language, "en")
         self.assertTrue(user.is_demo)
         self.assertTrue(self.client.login(username="demo", password="Demo-user-1!"))
-        self.assertEqual(Movie.objects.filter(user=user, notes=DEMO_NOTE).count(), 4)
-        self.assertEqual(TV.objects.filter(user=user, notes=DEMO_NOTE).count(), 4)
+        self.assertEqual(Movie.objects.filter(user=user, notes=DEMO_NOTE).count(), 11)
+        self.assertEqual(TV.objects.filter(user=user, notes=DEMO_NOTE).count(), 15)
+        self.assertEqual(
+            Movie.objects.filter(user=user, status=Status.IN_PROGRESS.value).count(),
+            6,
+        )
+        self.assertEqual(
+            Movie.objects.filter(user=user, status=Status.PLANNING.value).count(),
+            5,
+        )
         self.assertEqual(
             Season.objects.filter(user=user, status=Status.IN_PROGRESS.value).count(),
-            3,
+            9,
         )
         self.assertEqual(
             Season.objects.filter(user=user, status=Status.PLANNING.value).count(),
-            1,
+            6,
         )
         self.assertEqual(
-            list(
-                Season.objects.filter(user=user)
-                .order_by("id")
-                .values_list("item__title", "status"),
-            ),
-            [
-                ("Breaking Bad", Status.IN_PROGRESS.value),
-                ("Game of Thrones", Status.IN_PROGRESS.value),
-                ("Stranger Things", Status.IN_PROGRESS.value),
-                ("Arcane", Status.PLANNING.value),
-            ],
+            Season.objects.get(user=user, item__title="Breaking Bad").status,
+            Status.IN_PROGRESS.value,
+        )
+        self.assertEqual(
+            Season.objects.get(user=user, item__title="The Office").status,
+            Status.PLANNING.value,
         )
         breaking = Season.objects.get(user=user, item__title="Breaking Bad")
         self.assertEqual(breaking.progress, 6)
         self.assertEqual(Episode.objects.filter(related_season=breaking).count(), 6)
 
         home = self.client.get(reverse("home"))
-        self.assertContains(home, "Breaking Bad")
-        self.assertContains(home, "Arcane")
+        self.assertContains(home, "The Boys")
+        self.assertContains(home, "The Office")
         self.assertNotContains(home, "Nothing is actively moving right now")
 
-        completed = Movie.objects.get(
-            user=user,
-            notes=DEMO_NOTE,
-            status=Status.COMPLETED.value,
-        )
-        self.assertEqual(completed.item.title, "Interstellar")
-        Movie.objects.filter(pk=completed.pk).update(
-            end_date=timezone.now() - timedelta(days=200),
+        watching = Movie.objects.get(user=user, item__title="Fight Club")
+        Movie.objects.filter(pk=watching.pk).update(
+            start_date=timezone.now() - timedelta(days=200),
         )
         with patch("app.demo_seed._trending", return_value=[]):
             seed_demo_data()
-        completed.refresh_from_db()
-        self.assertGreater(completed.end_date, timezone.now() - timedelta(days=60))
-        self.assertEqual(Movie.objects.filter(user=user, notes=DEMO_NOTE).count(), 4)
+        watching.refresh_from_db()
+        self.assertEqual(watching.status, Status.IN_PROGRESS.value)
+        self.assertGreater(watching.start_date, timezone.now() - timedelta(days=60))
+        self.assertEqual(Movie.objects.filter(user=user, notes=DEMO_NOTE).count(), 11)
         self.assertEqual(Episode.objects.filter(related_season=breaking).count(), 6)
 
         movie = Movie.objects.filter(user=user, notes=DEMO_NOTE).order_by("id").first()

@@ -16,8 +16,9 @@ services:
       # moves those watch dates into the last 60 days, and the worker can finish
       # that import. DEMO_SEED_DATA runs the same seed without turning writes off.
       # Later starts do not duplicate rows; they refresh the dates.
-      # Home is filled with in-progress seasons (episodes already watched)
-      # and one planning title. DEMO_MODE prefills the sign-in form.
+      # Home shows 9 in-progress seasons, 6 in-progress movies,
+      # 6 planning series, and 5 planning movies.
+      # DEMO_MODE prefills the sign-in form.
       # One seeded movie stays on the Now Watching strip.
       # DEMO_MODE: "false"
       # DEMO_SEED_DATA: "false"
