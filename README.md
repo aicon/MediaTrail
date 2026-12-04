@@ -1,14 +1,33 @@
+<div align="center">
+  <img src="img/mediatrail-icon-v2-dark.png" width="250" height="250">
+
+
 # MediaTrail
 
 [🇭🇺 Magyar nyelvű leírás (README in Hungarian)](README_HU.md)
-
-A self-hosted personal media tracker and digital logbook for everything you watch, read, and play.
 
 [![Release](https://img.shields.io/badge/version-0.28.01-blue.svg)](https://github.com/aicon/MediaTrail/releases)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-green.svg)](LICENSE)
 [![Docker Image](https://img.shields.io/badge/docker-ghcr.io%2Faicon%2Fmediatrail-blue?logo=docker)](https://github.com/aicon/MediaTrail/pkgs/container/mediatrail)
 [![Documentation](https://img.shields.io/badge/docs-mediatrail--docs-brightgreen.svg)](https://aicon.github.io/mediatrail-docs/)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-ff5e5b?logo=ko-fi)](https://ko-fi.com/aiconwg)
+
+**A self-hosted personal media tracker and digital logbook for everything you watch, read, and play.**
+
+  <img src="demo_img/demo_dark.png" alt="MediaTrail Screenshot">
+  <img src="demo_img/demo_light.png" alt="MediaTrail Screenshot">
+</div>
+
+## Try the Demo
+
+Look around MediaTrail without installing it:
+
+**Demo URL:** [https://demo-mediatrail.776515.xyz/](https://demo-mediatrail.776515.xyz/)
+
+- **Username:** `demo`
+- **Password:** `Demo-user-1!`
+
+> ⚠️ **Note:** The demo is view-only. Sign-in works, and changes are disabled. Do not store important data here.
 
 ---
 
