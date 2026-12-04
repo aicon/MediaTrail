@@ -380,8 +380,8 @@ AUTH_USER_MODEL = "users.User"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
 
-# MediaTrail versioning: 0.27.02 hotfixes light-theme home poster event pills.
-VERSION = config("VERSION", default="0.27.02")
+# MediaTrail versioning: 0.28.01 adds a public demo and multi-arch images.
+VERSION = config("VERSION", default="0.28.01")
 
 # Hide the Ko-fi link and its leading separator, text. Default false.
 DISABLE_SPONZOR_URL = config("DISABLE_SPONZOR_URL", default=False, cast=bool)
