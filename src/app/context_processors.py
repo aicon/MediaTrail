@@ -3,6 +3,7 @@
 from django.conf import settings
 
 from app.models import MediaTypes, Sources, Status, UserMessage
+from users.languages import INTERFACE_LANGUAGE_CHOICES
 
 
 def export_vars(request):  # noqa: ARG001
@@ -19,6 +20,7 @@ def export_vars(request):  # noqa: ARG001
         "DEMO_MODE": settings.DEMO_MODE,
         "DEMO_USERNAME": settings.DEMO_USERNAME if settings.DEMO_MODE else "",
         "DEMO_PASSWORD": settings.DEMO_PASSWORD if settings.DEMO_MODE else "",
+        "DEMO_LANGUAGE_CHOICES": INTERFACE_LANGUAGE_CHOICES if settings.DEMO_MODE else (),
     }
 
 

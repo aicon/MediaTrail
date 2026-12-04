@@ -2668,3 +2668,15 @@ msgstr "Egyéni listán szerepel"
 msgid "Demo account: %(username)s / %(password)s"
 msgstr "Demó fiók: %(username)s / %(password)s"
 
+
+msgid "Demo mode — view only"
+msgstr "Demo mód — csak megtekintés"
+
+msgid "This is a demo. For safety, every change is disabled."
+msgstr "Demo módban van, biztonsági okokból minden módosítás letiltva."
+
+msgid "Could not save the language."
+msgstr "A nyelvet nem sikerült menteni."
+
+msgid "Close"
+msgstr "Bezárás"

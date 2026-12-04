@@ -2424,3 +2424,15 @@ msgstr "Auf einer eigenen Liste"
 msgid "Demo account: %(username)s / %(password)s"
 msgstr "Demokonto: %(username)s / %(password)s"
 
+
+msgid "Demo mode — view only"
+msgstr "Demomodus — nur Ansicht"
+
+msgid "This is a demo. For safety, every change is disabled."
+msgstr "Dies ist ein Demo-Modus. Aus Sicherheitsgründen sind alle Änderungen deaktiviert."
+
+msgid "Could not save the language."
+msgstr "Die Sprache konnte nicht gespeichert werden."
+
+msgid "Close"
+msgstr "Schließen"

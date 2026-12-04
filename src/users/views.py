@@ -10,6 +10,7 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import translation
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -354,7 +355,7 @@ def preferences(request):
 @require_POST
 def update_theme(request):
     """Save only the interface theme from the header switcher."""
-    if request.user.is_demo:
+    if request.user.is_demo and not settings.DEMO_MODE:
         return JsonResponse(
             {
                 "ok": False,
@@ -378,6 +379,27 @@ def update_theme(request):
     request.user.theme = theme
     request.user.save(update_fields=["theme"])
     return JsonResponse({"ok": True, "theme": theme})
+
+
+@require_POST
+def update_language(request):
+    """Save only the interface language. Allowed for the public demo account."""
+    language = request.POST.get("language", "")
+    if language != LANGUAGE_AUTO and language not in LANGUAGE_CODES:
+        messages.error(request, _("Could not save the language."))
+    else:
+        request.user.language = language
+        request.user.save(update_fields=["language"])
+        translation.activate(resolve_interface_language(request, language))
+
+    candidate = request.META.get("HTTP_REFERER") or "/"
+    if not url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        candidate = "/"
+    return redirect(candidate)
 
 
 @require_GET

@@ -5,6 +5,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -44,6 +45,50 @@ class DemoReadOnlyTests(TestCase):
         self.assertContains(response, 'value="demo"')
         self.assertContains(response, 'value="Demo-user-1!"')
         self.assertContains(response, "Demo account:")
+        self.assertContains(response, "Demo mode")
+
+    def test_browser_save_redirects_with_a_notice(self):
+        response = self.client.post(
+            reverse("source_offer"),
+            HTTP_ACCEPT="text/html",
+        )
+        self.assertEqual(response.status_code, 302)
+        notices = [str(message) for message in get_messages(response.wsgi_request)]
+        self.assertTrue(any("demo" in notice.lower() for notice in notices))
+
+    def test_htmx_save_stays_json(self):
+        response = self.client.post(
+            reverse("source_offer"),
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()["code"], READ_ONLY_CODE)
+
+    def test_demo_visitor_can_change_language_and_theme(self):
+        user = get_user_model().objects.create_user("demo", password="Demo-user-1!")
+        user.is_demo = True
+        user.language = "en"
+        user.theme = "dark"
+        user.save()
+        self.client.force_login(user)
+
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, "Demo mode")
+        self.assertContains(home, 'name="language"')
+
+        language = self.client.post(
+            reverse("update_language"),
+            {"language": "hu"},
+            HTTP_REFERER="/",
+        )
+        self.assertRedirects(language, "/")
+        user.refresh_from_db()
+        self.assertEqual(user.language, "hu")
+
+        theme = self.client.post(reverse("update_theme"), {"theme": "light"})
+        self.assertEqual(theme.status_code, 200)
+        user.refresh_from_db()
+        self.assertEqual(user.theme, "light")
 
 @override_settings(DEMO_MODE=True)
 class DemoSyncSkipTests(TestCase):

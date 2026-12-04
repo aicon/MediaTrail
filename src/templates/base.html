@@ -72,7 +72,10 @@
 
   </head>
 
-  <body>
+  <body class="{% if DEMO_MODE %}mt-demo{% endif %}">
+    {% if DEMO_MODE %}
+      <p class="mt-demo-banner">{% translate "Demo mode — view only" %}</p>
+    {% endif %}
     {% block body %}
       {# Main container for the layout #}
       <div class="flex min-h-screen bg-[#212529] text-gray-100"
@@ -84,7 +87,7 @@
              @click="isMobileMenuOpen = false"></div>
 
         {# Sidebar #}
-        <aside class="fixed top-0 left-0 z-40 h-screen w-64 bg-[#1a1d20] transform transition-transform duration-300 ease-in-out border-r border-[#2c3136] -translate-x-full lg:translate-x-0 lg:sticky flex flex-col"
+        <aside class="mt-app-sidebar fixed top-0 left-0 z-40 h-screen w-64 bg-[#1a1d20] transform transition-transform duration-300 ease-in-out border-r border-[#2c3136] -translate-x-full lg:translate-x-0 lg:sticky flex flex-col"
                :class="isMobileMenuOpen ? 'translate-x-0' : ''">
           <div class="h-16 border-b border-[#2c3136] flex items-center px-6">
             <a href="{% url 'home' %}" class="flex min-w-0 items-center gap-2">
@@ -302,7 +305,7 @@
         {# Main content #}
         <div class="flex-1 min-w-0 flex flex-col min-h-screen">
           {# Top bar #}
-          <div class="sticky top-0 z-10 bg-[#1a1d20] border-b border-[#2c3136] shadow-md">
+          <div class="mt-app-topbar sticky top-0 z-10 bg-[#1a1d20] border-b border-[#2c3136] shadow-md">
             <div class="container mx-auto px-2 sm:px-4">
               <div class="flex items-center gap-1 sm:gap-2 h-16">
                 {# Mobile: sidebar toggle button #}
@@ -376,6 +379,9 @@
                 {% endblock search_bar %}
 
                 {% if request.user.is_authenticated %}
+                  {% if DEMO_MODE %}
+                    {% include "app/components/demo_language.html" %}
+                  {% endif %}
                   {% include "app/components/theme_switcher.html" %}
                 {% endif %}
               </div>
@@ -403,6 +409,44 @@
 
     {% block js %}
     {% endblock js %}
+
+    <script>
+      document.body.addEventListener("htmx:responseError", function (event) {
+        var xhr = event.detail && event.detail.xhr;
+        if (!xhr || xhr.status !== 403) {
+          return;
+        }
+        var payload = {};
+        try {
+          payload = JSON.parse(xhr.responseText);
+        } catch (error) {
+          return;
+        }
+        if (payload.code !== "DEMO_MODE_READ_ONLY" || !payload.detail) {
+          return;
+        }
+        var list = document.getElementById("messages-list");
+        if (!list) {
+          return;
+        }
+        var toast = document.createElement("div");
+        toast.className = "flex items-center gap-2 rounded-md border px-3 py-2 shadow-lg text-white toast-error";
+        var text = document.createElement("p");
+        text.className = "text-sm font-medium flex-1";
+        text.textContent = payload.detail;
+        var close = document.createElement("button");
+        close.type = "button";
+        close.className = "text-current opacity-70 hover:opacity-100 cursor-pointer";
+        close.setAttribute("aria-label", "{% translate 'Close'|escapejs %}");
+        close.textContent = "\u00d7";
+        close.addEventListener("click", function () {
+          toast.remove();
+        });
+        toast.appendChild(text);
+        toast.appendChild(close);
+        list.appendChild(toast);
+      });
+    </script>
 
     <script>
       if ('serviceWorker' in navigator) {

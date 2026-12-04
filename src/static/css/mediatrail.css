@@ -737,3 +737,47 @@ html[data-theme="light"] .toast-info .text-indigo-300 { color: #a5b4fc; }
     background: var(--mt-inset-2);
   }
 }
+
+.mt-demo-banner {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  margin: 0;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--mt-line);
+  background: var(--mt-sidebar);
+  color: var(--mt-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+
+body.mt-demo .mt-app-topbar {
+  top: 2rem;
+}
+
+@media (max-width: 1023px) {
+  body.mt-demo .mt-app-sidebar {
+    top: 2rem;
+    height: calc(100dvh - 2rem);
+  }
+}
+
+.mt-demo-lang select {
+  box-sizing: border-box;
+  max-width: 9.5rem;
+  height: 48px;
+  margin: 0;
+  padding: 0 0.6rem;
+  border: 1px solid var(--mt-line);
+  border-radius: 0.65rem;
+  background: var(--mt-inset-2);
+  color: var(--mt-ink);
+  font-size: 0.875rem;
+}
