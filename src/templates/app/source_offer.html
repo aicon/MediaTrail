@@ -45,13 +45,15 @@
           because this running program is a modified version.
         </p>
       {% endif %}
-      <p class="text-gray-300">
-        <a class="text-indigo-400 hover:text-indigo-300"
-           href="https://ko-fi.com/aiconwg"
-           target="_blank"
-           rel="noopener noreferrer">Buy me a coffee</a>.
-        Supports the MediaTrail maintainer.
-      </p>
+      {% if not DISABLE_SPONZOR_URL %}
+        <p class="text-gray-300">
+          <a class="text-indigo-400 hover:text-indigo-300"
+             href="https://ko-fi.com/aiconwg"
+             target="_blank"
+             rel="noopener noreferrer">Buy me a coffee</a>.
+          Supports the MediaTrail maintainer.
+        </p>
+      {% endif %}
     </main>
   </body>
 </html>

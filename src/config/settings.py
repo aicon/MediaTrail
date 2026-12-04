@@ -164,6 +164,7 @@ MIDDLEWARE = [
     "simple_history.middleware.HistoryRequestMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "app.middleware.ProviderAPIErrorMiddleware",
+    "app.demo_mode.DemoReadOnlyMiddleware",
     # Convert HTML 404s for API requests into JSON responses
     "api.middleware.ApiJsonErrorMiddleware",
 ]
@@ -381,6 +382,20 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB
 
 # MediaTrail versioning: 0.27.02 hotfixes light-theme home poster event pills.
 VERSION = config("VERSION", default="0.27.02")
+
+# Hide the Ko-fi link and its leading separator, text. Default false.
+DISABLE_SPONZOR_URL = config("DISABLE_SPONZOR_URL", default=False, cast=bool)
+
+# Read-only public demo. Default false. When true, every write except login,
+# token refresh, and logout returns 403 DEMO_MODE_READ_ONLY. External provider
+# and companion sync do not start. Startup still imports the demo catalog and
+# moves those watch dates into the last 60 days, and keeps a simulated Now
+# Watching session. DEMO_SEED_DATA runs the same seed without turning writes
+# off. Later starts do not duplicate rows; they only refresh the dates.
+DEMO_MODE = config("DEMO_MODE", default=False, cast=bool)
+DEMO_SEED_DATA = config("DEMO_SEED_DATA", default=False, cast=bool)
+DEMO_USERNAME = config("DEMO_USERNAME", default="demo")
+DEMO_PASSWORD = config("DEMO_PASSWORD", default="Demo-user-1!")
 
 
 def _public_http_url(name):

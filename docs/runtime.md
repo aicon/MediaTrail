@@ -88,6 +88,18 @@ Without `SIMKL_V2_ID`, MediaTrail falls back to AUTH V1 (`/oauth/authorize`) and
 
 The redirect address you register at the provider is the public MediaTrail origin plus the path that provider expects. `URLS` has to be the same origin, or the return trip is rejected.
 
+## Public demo
+
+| Variable | Default | Role |
+| --- | --- | --- |
+| `DISABLE_SPONZOR_URL` | `false` | Hide the Ko-fi link and the line under it. |
+| `DEMO_MODE` | `false` | Read-only public demo. Every write except login, token refresh, and logout returns `403` `DEMO_MODE_READ_ONLY`. Nuvio, Trakt, Simkl, and the other provider imports do not start. Emby polling and release notifications do not start either. |
+| `DEMO_SEED_DATA` | `false` | Load the same demo library without turning writes off. |
+| `DEMO_USERNAME` | `demo` | Account created for that library. |
+| `DEMO_PASSWORD` | `Demo-user-1!` | Password reset to this value on each start. |
+
+When either `DEMO_MODE` or `DEMO_SEED_DATA` is true, startup creates that account with the interface language set to English, fills it with a few currently popular movies and series (TMDB weekly trending in English, or a built-in English list if TMDB cannot be reached), and marks them watched. One of the movies is also a simulated living-room playback so the Now Watching strip is on screen. A later start does not add duplicate rows. It only moves those watch dates into the last 60 days and keeps the playback session.
+
 ## Now Watching idle timers
 
 Companion apps drive live strips through the built-in MediaTrail addon. Missed `stop` events are cleaned up by these optional overrides (defaults are fine for most installs):

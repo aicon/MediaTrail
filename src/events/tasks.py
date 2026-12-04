@@ -2,6 +2,7 @@ import logging
 
 from celery import shared_task
 
+from app.demo_mode import skip_external_sync_in_demo
 from events import notifications
 from events.calendar.main import fetch_releases
 
@@ -9,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 @shared_task(name="Reload calendar")
+@skip_external_sync_in_demo
 def reload_calendar(user=None, items_to_process=None):
     """Refresh the calendar with latest dates for all users."""
     if user:
@@ -23,6 +25,7 @@ def reload_calendar(user=None, items_to_process=None):
 
 
 @shared_task(name="Send release notifications")
+@skip_external_sync_in_demo
 def send_release_notifications():
     """Send notifications for recently released media."""
     logger.info("Starting recent release notification task")
@@ -31,6 +34,7 @@ def send_release_notifications():
 
 
 @shared_task(name="Send daily digest")
+@skip_external_sync_in_demo
 def send_daily_digest_notifications():
     """Send daily digest of today's releases."""
     logger.info("Starting daily digest task")

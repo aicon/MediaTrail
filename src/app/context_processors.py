@@ -15,6 +15,7 @@ def export_vars(request):  # noqa: ARG001
         "MEDIATRAIL_SOURCE_URL": settings.MEDIATRAIL_SOURCE_URL,
         "MEDIATRAIL_SUPPORT_URL": settings.MEDIATRAIL_SUPPORT_URL,
         "ADMIN_ENABLED": settings.ADMIN_ENABLED,
+        "DISABLE_SPONZOR_URL": settings.DISABLE_SPONZOR_URL,
     }
 
 

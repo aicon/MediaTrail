@@ -57,18 +57,22 @@
             {% include "app/icons/external-link.svg" with classes="w-3 h-3 ml-1" %}
           </a>
 
-          <a href="https://ko-fi.com/aiconwg"
-             target="_blank"
-             rel="noopener noreferrer"
-             class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors">
-            {% include "app/icons/external-link.svg" with classes="w-4 h-4" %}
-            <span>{% translate "Buy me a coffee" %}</span>
-            {% include "app/icons/external-link.svg" with classes="w-3 h-3 ml-1" %}
-          </a>
+          {% if not DISABLE_SPONZOR_URL %}
+            <a href="https://ko-fi.com/aiconwg"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors">
+              {% include "app/icons/external-link.svg" with classes="w-4 h-4" %}
+              <span>{% translate "Buy me a coffee" %}</span>
+              {% include "app/icons/external-link.svg" with classes="w-3 h-3 ml-1" %}
+            </a>
+          {% endif %}
         </div>
-        <p class="text-gray-400 text-sm pl-7">
-          {% translate "Supports the MediaTrail maintainer." %}
-        </p>
+        {% if not DISABLE_SPONZOR_URL %}
+          <p class="text-gray-400 text-sm pl-7">
+            {% translate "Supports the MediaTrail maintainer." %}
+          </p>
+        {% endif %}
       </div>
 
       <div class="space-y-2">

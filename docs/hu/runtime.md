@@ -88,6 +88,18 @@ A `SOCIALACCOUNT_ONLY` változó `True` értékre állításával elrejtheted a 
 
 A külső szolgáltatónál rögzített visszairányítási címnek a MediaTrail nyilvános domainjéből és a szolgáltató által elvárt végpontból kell állnia. A `URLS` változónak pontosan ezzel a nyilvános címmel kell megegyeznie, különben a hitelesítés után visszatérő kérést a rendszer érvénytelennek minősíti és elutasítja.
 
+## Nyilvános demo
+
+| Változó | Alapérték | Szerepe |
+| --- | --- | --- |
+| `DISABLE_SPONZOR_URL` | `false` | Elrejti a Ko-fi hivatkozást és az alatta lévő sort. |
+| `DEMO_MODE` | `false` | Csak olvasható nyilvános demo. A bejelentkezésen, a tokenfrissítésen és a kijelentkezésen kívül minden írás `403` `DEMO_MODE_READ_ONLY` választ kap. A Nuvio, Trakt, Simkl és a többi szolgáltatói import nem indul. Az Emby-lekérdezés és a megjelenési értesítések sem. |
+| `DEMO_SEED_DATA` | `false` | Ugyanazt a demó-gyűjteményt tölti be, de az írásokat nem tiltja le. |
+| `DEMO_USERNAME` | `demo` | Ehhez a gyűjteményhez létrehozott fiók. |
+| `DEMO_PASSWORD` | `Demo-user-1!` | Induláskor a jelszó erre az értékre áll vissza. |
+
+Ha a `DEMO_MODE` vagy a `DEMO_SEED_DATA` igaz, az indulás létrehozza a fiókot angol felülettel, feltölti néhány aktuálisan népszerű filmmel és sorozattal (angol TMDB heti trending, vagy ha a TMDB nem elérhető, egy beépített angol lista), és megnézettnek jelöli őket. Az egyik film szimulált nappali lejátszás, hogy a Most nézem sáv látszódjon. A későbbi indulás nem hoz létre dupla sorokat, csak az elmúlt 60 napba tolja a dátumokat, és fenntartja a lejátszást.
+
 ## A „Most nézem” sáv inaktivitási időkorlátjai
 
 A társalkalmazások a beépített MediaTrail kiegészítőn keresztül frissítik az élő lejátszási sávokat. Az elmaradt leállítási (`stop`) események kezelésére az alábbi opcionális időkorlátok szolgálnak (a legtöbb környezetben a gyári értékek maradéktalanul megfelelnek):

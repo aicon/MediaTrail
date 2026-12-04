@@ -4,6 +4,7 @@ from celery import shared_task
 from django.contrib.auth import get_user_model
 
 import events
+from app.demo_mode import skip_external_sync_in_demo
 from app.mixins import disable_fetch_releases
 from app.models import MediaTypes
 from app.templatetags import app_tags
@@ -74,6 +75,12 @@ def import_media(
     **kwargs,
 ):
     """Handle the import process for different media services."""
+    from app.demo_mode import external_sync_enabled
+
+    if not external_sync_enabled():
+        logger.info("DEMO_MODE: skipped external import")
+        return "Demo mode: external sync is off."
+
     user = get_user_model().objects.get(id=user_id)
 
     with disable_fetch_releases():
@@ -105,6 +112,7 @@ def import_media(
 
 
 @shared_task(name="Poll Emby sessions")
+@skip_external_sync_in_demo
 def poll_emby_sessions(user_id):
     """Refresh Emby Now Watching for one user, then reschedule if needed."""
     from integrations.emby_live import run_poll
@@ -113,6 +121,7 @@ def poll_emby_sessions(user_id):
 
 
 @shared_task(name="Sync Nuvio playback")
+@skip_external_sync_in_demo
 def sync_nuvio_playback():
     """Refresh Now Watching from each saved Nuvio account."""
     from integrations.models import NuvioAccount
@@ -153,6 +162,7 @@ def _nuvio_sync_unlock(user_id):
 
 
 @shared_task(name="Sync Nuvio watch history")
+@skip_external_sync_in_demo
 def sync_nuvio_watch_history():
     """Apply only the Nuvio watched-history delta (fast interactive poll)."""
     for account in _nuvio_sync_accounts():
@@ -198,6 +208,7 @@ def sync_nuvio_watch_history():
 
 
 @shared_task(name="Sync Nuvio watch history for user")
+@skip_external_sync_in_demo
 def sync_nuvio_watch_history_for_user(user_id):
     """Queueable one-shot delta sync after toggles are saved."""
     user = get_user_model().objects.filter(id=user_id).first()
@@ -241,6 +252,7 @@ def sync_nuvio_watch_history_for_user(user_id):
 
 
 @shared_task(name="Reconcile Nuvio watch history")
+@skip_external_sync_in_demo
 def reconcile_nuvio_watch_history():
     """Full history snapshot + delta so missed unwatches are reconciled."""
     for account in _nuvio_sync_accounts():
@@ -273,6 +285,7 @@ def reconcile_nuvio_watch_history():
 
 
 @shared_task(name="Import from Nuvio")
+@skip_external_sync_in_demo
 def import_nuvio(user_id, mode, username=None):
     """Celery task for importing missing movies and episodes from Nuvio."""
     return import_media(nuvio.importer, username or "", user_id, mode)
@@ -284,6 +297,7 @@ def import_nuvio(user_id, mode, username=None):
     retry_backoff=True,
     retry_kwargs={"max_retries": 5},
 )
+@skip_external_sync_in_demo
 def push_nuvio_watched_item(user_id, items):
     """Upsert watched item variants to Nuvio. Idempotent on retry."""
     user = get_user_model().objects.get(id=user_id)
@@ -309,6 +323,7 @@ def push_nuvio_watched_item(user_id, items):
     retry_backoff=True,
     retry_kwargs={"max_retries": 5},
 )
+@skip_external_sync_in_demo
 def delete_nuvio_watched_item(user_id, keys, progress_keys=None):
     """Delete watched + progress key variants from Nuvio. Idempotent on retry."""
     user = get_user_model().objects.get(id=user_id)
@@ -345,6 +360,7 @@ def _library_sync_unlock(user_id):
 
 
 @shared_task(name="Sync Nuvio library")
+@skip_external_sync_in_demo
 def sync_nuvio_library():
     """Apply Nuvio Library deltas for accounts with watchlist sync enabled."""
     from integrations import nuvio_library
@@ -367,6 +383,7 @@ def sync_nuvio_library():
 
 
 @shared_task(name="Sync Nuvio library for user")
+@skip_external_sync_in_demo
 def sync_nuvio_library_for_user(user_id, bootstrap=False):
     """One-shot library sync after watchlist settings are saved."""
     from integrations import nuvio_library
@@ -390,6 +407,7 @@ def sync_nuvio_library_for_user(user_id, bootstrap=False):
     retry_backoff=True,
     retry_kwargs={"max_retries": 5},
 )
+@skip_external_sync_in_demo
 def push_nuvio_library_item(user_id, items):
     """Upsert library item variants to Nuvio."""
     user = get_user_model().objects.get(id=user_id)
@@ -415,6 +433,7 @@ def push_nuvio_library_item(user_id, items):
     retry_backoff=True,
     retry_kwargs={"max_retries": 5},
 )
+@skip_external_sync_in_demo
 def delete_nuvio_library_item(user_id, keys):
     """Delete library keys from Nuvio."""
     user = get_user_model().objects.get(id=user_id)
@@ -431,6 +450,7 @@ def delete_nuvio_library_item(user_id, keys):
 
 
 @shared_task(name="Import from Trakt")
+@skip_external_sync_in_demo
 def import_trakt(
     user_id,
     mode,
@@ -459,6 +479,7 @@ def import_trakt(
 
 
 @shared_task(name="Import from SIMKL")
+@skip_external_sync_in_demo
 def import_simkl(token, user_id, mode, username=None, auth="v1"):  # noqa: ARG001
     """Celery task for importing media data from SIMKL.
 
@@ -469,48 +490,56 @@ def import_simkl(token, user_id, mode, username=None, auth="v1"):  # noqa: ARG00
 
 
 @shared_task(name="Import from MyAnimeList")
+@skip_external_sync_in_demo
 def import_mal(username, user_id, mode):
     """Celery task for importing anime and manga data from MyAnimeList."""
     return import_media(mal.importer, username, user_id, mode)
 
 
 @shared_task(name="Import from AniList")
+@skip_external_sync_in_demo
 def import_anilist(user_id, mode, token=None, username=None):
     """Celery task for importing media data from AniList."""
     return import_media(anilist.importer, token, user_id, mode, username)
 
 
 @shared_task(name="Import from Kitsu")
+@skip_external_sync_in_demo
 def import_kitsu(username, user_id, mode):
     """Celery task for importing anime and manga data from Kitsu."""
     return import_media(kitsu.importer, username, user_id, mode)
 
 
 @shared_task(name="Import from MediaTrail")
+@skip_external_sync_in_demo
 def import_yamtrack(file, user_id, mode):
     """Celery task for importing a MediaTrail CSV backup."""
     return import_media(yamtrack.importer, file, user_id, mode)
 
 
 @shared_task(name="Import from HowLongToBeat")
+@skip_external_sync_in_demo
 def import_hltb(file, user_id, mode):
     """Celery task for importing media data from HowLongToBeat."""
     return import_media(hltb.importer, file, user_id, mode)
 
 
 @shared_task(name="Import from Steam")
+@skip_external_sync_in_demo
 def import_steam(username, user_id, mode):
     """Celery task for importing game data from Steam."""
     return import_media(steam.importer, username, user_id, mode)
 
 
 @shared_task(name="Import from IMDB")
+@skip_external_sync_in_demo
 def import_imdb(file, user_id, mode):
     """Celery task for importing media data from IMDB."""
     return import_media(imdb.importer, file, user_id, mode)
 
 
 @shared_task(name="Import from GoodReads")
+@skip_external_sync_in_demo
 def import_goodreads(file, user_id, mode):
     """Celery task for importing media data from GoodReads."""
     return import_media(goodreads.importer, file, user_id, mode)

@@ -8,6 +8,19 @@ services:
     environment:
       TZ: Europe/Budapest
       SECRET: replace-with-a-long-random-string
+      # Hide the Ko-fi link and its leading separator, text. Default false.
+      # DISABLE_SPONZOR_URL: "false"
+      # Read-only public demo. Default false. When true, every write except login,
+      # token refresh, and logout returns 403 DEMO_MODE_READ_ONLY. External provider
+      # and companion sync do not start. Startup still imports the demo catalog and
+      # moves those watch dates into the last 60 days, and the worker can finish
+      # that import. DEMO_SEED_DATA runs the same seed without turning writes off.
+      # Later starts do not duplicate rows; they only refresh the dates.
+      # One seeded movie stays on the Now Watching strip.
+      # DEMO_MODE: "false"
+      # DEMO_SEED_DATA: "false"
+      # DEMO_USERNAME: demo
+      # DEMO_PASSWORD: Demo-user-1!
       # Uncomment and set if you use private Trakt import (activate code):
       # TRAKT_API_PKCE:
     volumes:

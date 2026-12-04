@@ -183,6 +183,10 @@ def purge_stale_live_playbacks(user=None):
     )
     if user is not None:
         qs = qs.filter(user=user)
+    if settings.DEMO_MODE or settings.DEMO_SEED_DATA:
+        from app.demo_seed import DEMO_DEVICE_ID
+
+        qs = qs.exclude(device_id=DEMO_DEVICE_ID)
     deleted, _ = qs.delete()
     if deleted:
         logger.info("Purged %s stale live playback row(s)", deleted)

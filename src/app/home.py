@@ -14,6 +14,9 @@ from app.templatetags.app_tags import slug
 
 def get_now_watching_contexts(user):
     """Build template contexts for every active Now Watching strip."""
+    from app.demo_seed import tick_demo_playback
+
+    tick_demo_playback(user)
     contexts = []
     for playback in list_live_playbacks(user):
         context = _playback_context(playback)
